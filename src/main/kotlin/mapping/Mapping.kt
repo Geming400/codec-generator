@@ -1,12 +1,16 @@
-package fr.geming400.codecgen.mapping
+package mapping
 
-import fr.geming400.codecgen.settings.PluginSettings
+import settings.PluginSettings
 import kotlinx.collections.immutable.toImmutableSet
 
 data class Mapping(private val mappingMap: Map<MappingProvider, String>) {
     companion object {
         val CODEC = Mapping("com.mojang.serialization.Codec")
+        val RECORD_CODEC_BUILDER = Mapping("com.mojang.serialization.codecs.RecordCodecBuilder")
         val PACKET_CODEC = Mapping("net.minecraft.network.codec.StreamCodec", "net.minecraft.network.codec.PacketCodec")
+        val PRIMITIVE_PACKET_CODEC = Mapping("net.minecraft.network.codec.ByteBufCodecs", "net.minecraft.network.codec.PacketCodecs")
+        val PACKET_CODEC_TUPLE = Mapping("composite", "tuple")
+        val PACKET_CODE_BYTEBUFFER = Mapping("net.minecraft.network.RegistryFriendlyByteBuf", "net.minecraft.network.PacketByteBuf")
     }
 
     constructor(mojmapMapping: String, loomMapping: String) : this(mapOf(Pair(MappingProvider.MOJMAP, mojmapMapping), Pair(MappingProvider.LOOM, loomMapping)))
@@ -20,6 +24,8 @@ data class Mapping(private val mappingMap: Map<MappingProvider, String>) {
     operator fun get(mapping: MappingProvider): String =
         this.mappingMap[mapping]!!
 
+    override fun toString(): String = this.actualValue
+
     val mojmap: String = this[MappingProvider.MOJMAP]
     val loom: String = this[MappingProvider.LOOM]
 
@@ -27,7 +33,7 @@ data class Mapping(private val mappingMap: Map<MappingProvider, String>) {
      * The actual value that's going to be used
      * @see PluginSettings
      */
-    val actualValue: String = this[PluginSettings.INSTANCE.state.mapping]
+    val actualValue: String by lazy { this[PluginSettings.INSTANCE.state.mapping] }
 
     private class UniversalValueBindMap<K, V>(keys: Collection<K>, private val value: V) : Map<K, V> {
         override val keys: Set<K> = keys.toImmutableSet()

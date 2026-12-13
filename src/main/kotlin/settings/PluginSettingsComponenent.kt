@@ -1,10 +1,10 @@
-package fr.geming400.codecgen.settings
+package settings
 
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.FormBuilder
-import fr.geming400.codecgen.mapping.MappingProvider
-import fr.geming400.codecgen.i18n
+import i18n
+import mapping.MappingProvider
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -26,4 +26,12 @@ class PluginSettingsComponent {
         set(mapping) {
             mappingDropdown.item = mapping
         }
+
+    fun copyToState(state: PluginSettings.State) {
+        state.mapping = this.currentMapping
+    }
+
+    fun reset(state: PluginSettings.State) {
+        this.currentMapping = state.mapping
+    }
 }

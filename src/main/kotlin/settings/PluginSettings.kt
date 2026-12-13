@@ -1,10 +1,10 @@
-package fr.geming400.codecgen.settings
+package settings
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
-import fr.geming400.codecgen.mapping.MappingProvider
+import mapping.MappingProvider
 
 @State(
     name = "fr.geming400.codecgen.settings",
@@ -27,14 +27,10 @@ class PluginSettings : PersistentStateComponent<PluginSettings.State> {
         this.state = state
     }
 
-    fun reset() {
-        this.state.reset()
-    }
-
     data class State(var mapping: MappingProvider = MappingProvider.MOJMAP) {
-        fun reset() {
-            val original = State()
-            this.mapping = original.mapping
+        companion object {
+            inline val PluginSettings.Companion.STATE_INSTANCE: State
+                get() = INSTANCE.state
         }
     }
 }

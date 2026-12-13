@@ -1,8 +1,9 @@
-package fr.geming400.codecgen.settings
+package settings
 
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.util.NlsContexts
-import fr.geming400.codecgen.MessageBundle
+import MessageBundle
+import settings.PluginSettings.State.Companion.STATE_INSTANCE
 import org.jetbrains.annotations.Nls
 import javax.swing.JComponent
 
@@ -25,17 +26,15 @@ class PluginSettingsConfigurable : Configurable {
     }
 
     override fun isModified(): Boolean {
-        val state = PluginSettings.INSTANCE.getState()
-        return this.settingsComponent.currentMapping == state.mapping
+        val state = PluginSettings.STATE_INSTANCE
+        return this.settingsComponent.currentMapping != state.mapping
     }
 
-    override fun apply() {
-        val state = PluginSettings.INSTANCE.getState()
-        state.mapping = this.settingsComponent.currentMapping
-    }
+    override fun apply() =
+        this.settingsComponent.copyToState(PluginSettings.STATE_INSTANCE)
 
     override fun reset() =
-        PluginSettings.INSTANCE.reset()
+        this.settingsComponent.reset(PluginSettings.STATE_INSTANCE)
 
     override fun disposeUIResources() {
         this._settingsComponent = null

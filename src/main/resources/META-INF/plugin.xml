@@ -32,17 +32,20 @@
 <!--        <supportsKotlinPluginMode supportsK2="true"/>-->
 <!--    </extensions>-->
     <actions>
-        <action id="CodecGeneratorAction" class="fr.geming400.codecgen.CodecGeneratorAction">
+        <action id="CodecGeneratorAction" class="action.CodecGeneratorAction">
+            <add-to-group group-id="GenerateGroup" anchor="first"/>
+        </action>
+        <action id="PacketCodecGeneratorAction" class="action.PacketCodecGeneratorAction">
             <add-to-group group-id="GenerateGroup" anchor="first"/>
         </action>
     </actions>
     <extensions defaultExtensionNs="com.intellij">
         <applicationService
-                serviceImplementation="fr.geming400.codecgen.settings.PluginSettings"/>
+                serviceImplementation="settings.PluginSettings"/>
 
         <projectConfigurable
                 parentId="tools"
-                instance="fr.geming400.codecgen.settings.PluginSettingsConfigurable"
+                instance="settings.PluginSettingsConfigurable"
                 id="PluginSettingsConfigurable"
                 key="settings.PluginSettingsConfigurable.displayName"
                 bundle="messages.MessageBundle"

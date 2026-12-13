@@ -1,4 +1,4 @@
-package fr.geming400.codecgen.mapping
+package mapping
 
 enum class MappingProvider(val mappingName: String) {
     MOJMAP("Mojmap"),

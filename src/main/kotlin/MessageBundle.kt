@@ -1,5 +1,3 @@
-package fr.geming400.codecgen
-
 import com.intellij.DynamicBundle
 import org.jetbrains.annotations.PropertyKey
 import java.util.function.Supplier
