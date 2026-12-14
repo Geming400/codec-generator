@@ -45,14 +45,14 @@ These actions simplify the process of manually creating codecs and stream codecs
             <add-to-group group-id="GenerateGroup" anchor="first"/>
         </action>
         <action id="PacketCodecGeneratorAction" class="action.PacketCodecGeneratorAction">
-            <add-to-group group-id="GenerateGroup" anchor="last"/>
+            <add-to-group group-id="GenerateGroup" anchor="after" relative-to-action="CodecGeneratorAction"/>
         </action>
 
         <action id="EnumCodecGeneratorAction" class="action.EnumCodecGeneratorAction">
             <add-to-group group-id="GenerateGroup" anchor="first"/>
         </action>
         <action id="EnumPacketCodecGeneratorAction" class="action.EnumPacketCodecGeneratorAction">
-            <add-to-group group-id="GenerateGroup" anchor="first"/>
+            <add-to-group group-id="GenerateGroup" anchor="after" relative-to-action="EnumCodecGeneratorAction"/>
         </action>
     </actions>
     <extensions defaultExtensionNs="com.intellij">
