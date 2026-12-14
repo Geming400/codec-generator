@@ -7,10 +7,16 @@ data class Mapping(private val mappingMap: Map<MappingProvider, String>) {
     companion object {
         val CODEC = Mapping("com.mojang.serialization.Codec")
         val RECORD_CODEC_BUILDER = Mapping("com.mojang.serialization.codecs.RecordCodecBuilder")
+        val STRING_IDENTIFIABLE = Mapping("net.minecraft.util.StringRepresentable", "net.minecraft.util.StringIdentifiable")
+        val STRING_IDENTIFIABLE_CREATE_CODEC = Mapping("fromEnum", "createCodec")
+
         val PACKET_CODEC = Mapping("net.minecraft.network.codec.StreamCodec", "net.minecraft.network.codec.PacketCodec")
         val PRIMITIVE_PACKET_CODEC = Mapping("net.minecraft.network.codec.ByteBufCodecs", "net.minecraft.network.codec.PacketCodecs")
         val PACKET_CODEC_TUPLE = Mapping("composite", "tuple")
-        val PACKET_CODE_BYTEBUFFER = Mapping("net.minecraft.network.RegistryFriendlyByteBuf", "net.minecraft.network.PacketByteBuf")
+        val PACKET_CODEC_BYTEBUFFER = Mapping("net.minecraft.network.RegistryFriendlyByteBuf", "net.minecraft.network.PacketByteBuf")
+        val PACKET_CODE_OF_STATIC = Mapping("of", "ofStatic")
+        val PACKET_CODEC_BYTEBUFFER_WRITE_ENUM = Mapping("writeEnum", "writeEnumConstant")
+        val PACKET_CODEC_BYTEBUFFER_READ_ENUM = Mapping("readEnum", "readEnumConstant")
     }
 
     constructor(mojmapMapping: String, loomMapping: String) : this(mapOf(Pair(MappingProvider.MOJMAP, mojmapMapping), Pair(MappingProvider.LOOM, loomMapping)))

@@ -1,5 +1,6 @@
 package action
 
+import com.intellij.codeInsight.CodeInsightActionHandler
 import com.intellij.codeInsight.generation.actions.BaseGenerateAction
 import com.intellij.lang.java.JavaLanguage
 import com.intellij.openapi.editor.Editor
@@ -8,7 +9,7 @@ import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiFile
 import org.jetbrains.kotlin.idea.KotlinLanguage
 
-abstract class AbstractCodecGeneratorAction(handler: AbstractCodecGeneratorHandler) : BaseGenerateAction(handler) {
+abstract class AbstractCodecGeneratorAction(handler: CodeInsightActionHandler) : BaseGenerateAction(handler) {
     override fun isValidForClass(targetClass: PsiClass): Boolean =
         targetClass.isWritable && !targetClass.isAnnotationType
 

@@ -12,7 +12,16 @@
 
     <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
          Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
-    <description>Generates Minecraft codecs and packet codecs for classes</description>
+    <description><![CDATA[
+Generates Minecraft <b>codecs</b> and <b>stream codecs</b> (or packet codecs) for classes.
+This adds 2 actions:
+<ol>
+    <li>Create codec</li>
+    <li>Create packet codec</li>
+</ol>
+
+These actions simplify the process of manually creating codecs and stream codecs for your classes.
+]]></description>
 
     <!-- Product and plugin compatibility requirements.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
@@ -36,6 +45,13 @@
             <add-to-group group-id="GenerateGroup" anchor="first"/>
         </action>
         <action id="PacketCodecGeneratorAction" class="action.PacketCodecGeneratorAction">
+            <add-to-group group-id="GenerateGroup" anchor="last"/>
+        </action>
+
+        <action id="EnumCodecGeneratorAction" class="action.EnumCodecGeneratorAction">
+            <add-to-group group-id="GenerateGroup" anchor="first"/>
+        </action>
+        <action id="EnumPacketCodecGeneratorAction" class="action.EnumPacketCodecGeneratorAction">
             <add-to-group group-id="GenerateGroup" anchor="first"/>
         </action>
     </actions>
