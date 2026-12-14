@@ -29,7 +29,7 @@ private fun codecAdderField(
 
     val suffix = ".fieldOf(\"$methodNameForCodec\").forGetter(${aClass.name}::${getterMethod.name})"
     return if (codecGenerator.codecResolver.hasBuiltinCodec(retType.canonicalText)) {
-        codecGenerator.codecResolver.getCorrespondingField(retType.canonicalText) + suffix
+        codecGenerator.codecResolver.getCodec(retType.canonicalText) + suffix
     } else {
         "${retType.canonicalText}.${codecGenerator.fieldName}$suffix"
     }
@@ -56,7 +56,7 @@ class CodecGeneratorActionHandler : AbstractCodecGeneratorHandler(
     FIELD_TYPE,
     FIELD_NAME
 ) {
-    override fun getCodecAdderField(
+    override fun getCodecInitalizer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
         methodNameForCodec: String
@@ -95,7 +95,7 @@ class EnumCodecGeneratorActionHandler : CodecGeneratorHandler {
     override val fieldNameGetter: () -> String = FIELD_NAME
     override val codecResolver: TypeToCodecResolver = CODEC_RESOLVER
 
-    override fun getCodecAdderField(
+    override fun getCodecInitalizer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
         methodNameForCodec: String

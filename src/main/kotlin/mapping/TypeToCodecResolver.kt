@@ -3,6 +3,12 @@ package mapping
 import settings.PluginSettings
 import settings.PluginSettings.State.Companion.STATE_INSTANCE
 
+/**
+ * A [TypeToCodecResolver] is used to transform a type into the
+ * fully qualified name of a field representing its codec
+ * @see Codec
+ * @see PacketCodec
+ */
 interface TypeToCodecResolver {
     companion object {
         val Codec: TypeToCodecResolver = CodecResolver()
@@ -14,8 +20,20 @@ interface TypeToCodecResolver {
      */
     val resolvers: Map<String, String>
 
-    fun getCorrespondingField(type: String): String = this.resolvers[type]!!
+    /**
+     * Gets the fully qualified name for the field representing
+     * the built-in codec for [type]
+     * @throws NullPointerException if the given [type] has no associations
+     * with any codec inside this resolver
+     * @see hasBuiltinCodec
+     */
+    fun getCodec(type: String): String = this.resolvers[type]!!
 
+    /**
+     * Checks if this [TypeToCodecResolver] contains a built-in codec
+     * for [type]
+     * @see getCodec
+     */
     fun hasBuiltinCodec(type: String): Boolean =
         type in this.resolvers
 

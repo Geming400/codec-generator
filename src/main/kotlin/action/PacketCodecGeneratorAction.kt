@@ -29,7 +29,7 @@ private fun codecAdderField(
     val retType = getterMethod.returnType!!
 
     return if (codecGenerator.codecResolver.hasBuiltinCodec(retType.canonicalText)) {
-        "${codecGenerator.codecResolver.getCorrespondingField(retType.canonicalText)}, ${aClass.name}::${getterMethod.name}"
+        "${codecGenerator.codecResolver.getCodec(retType.canonicalText)}, ${aClass.name}::${getterMethod.name}"
     } else {
         "${retType.canonicalText}.${codecGenerator.fieldName}, ${aClass.name}::${getterMethod.name}"
     }
@@ -58,7 +58,7 @@ class PacketCodecGeneratorActionHandler : AbstractCodecGeneratorHandler(
     FIELD_TYPE,
     FIELD_NAME
 ) {
-    override fun getCodecAdderField(
+    override fun getCodecInitalizer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
         methodNameForCodec: String
@@ -79,8 +79,8 @@ class PacketCodecGeneratorActionHandler : AbstractCodecGeneratorHandler(
         elemFactory.createExpressionFromText(
             """
 ${Mapping.PACKET_CODEC}.${Mapping.PACKET_CODEC_TUPLE}(
-${codecFields.joinToString(",\n")},
-${aClass.name}::new
+    ${codecFields.joinToString(",\n")},
+    ${aClass.name}::new
 )""".trimIndent(),
             aClass
         )
@@ -96,7 +96,7 @@ class EnumPacketCodecGeneratorActionHandler : CodecGeneratorHandler {
     override val fieldNameGetter: () -> String = FIELD_NAME
     override val codecResolver: TypeToCodecResolver = CODEC_RESOLVER
 
-    override fun getCodecAdderField(
+    override fun getCodecInitalizer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
         methodNameForCodec: String
