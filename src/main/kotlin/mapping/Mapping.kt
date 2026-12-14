@@ -13,7 +13,7 @@ data class Mapping(private val mappingMap: Map<MappingProvider, String>) {
         val PACKET_CODEC = Mapping("net.minecraft.network.codec.StreamCodec", "net.minecraft.network.codec.PacketCodec")
         val PRIMITIVE_PACKET_CODEC = Mapping("net.minecraft.network.codec.ByteBufCodecs", "net.minecraft.network.codec.PacketCodecs")
         val PACKET_CODEC_TUPLE = Mapping("composite", "tuple")
-        val PACKET_CODEC_BYTEBUFFER = Mapping("net.minecraft.network.RegistryFriendlyByteBuf", "net.minecraft.network.PacketByteBuf")
+        val PACKET_CODEC_BYTEBUFFER = Mapping("net.minecraft.network.FriendlyByteBuf", "net.minecraft.network.PacketByteBuf")
         val PACKET_CODE_OF_STATIC = Mapping("of", "ofStatic")
         val PACKET_CODEC_BYTEBUFFER_WRITE_ENUM = Mapping("writeEnum", "writeEnumConstant")
         val PACKET_CODEC_BYTEBUFFER_READ_ENUM = Mapping("readEnum", "readEnumConstant")
