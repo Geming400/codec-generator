@@ -6,8 +6,10 @@ import com.intellij.codeInsight.generation.GenerationInfo
 import com.intellij.codeInsight.generation.PsiMethodMember
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiModifier
+import com.jetbrains.rd.generator.nova.fail
 import mapping.Mapping
 import mapping.TypeToCodecResolver
+import org.jetbrains.annotations.Unmodifiable
 
 abstract class AbstractCodecGeneratorHandler(
     chooserTitle: String,
@@ -29,8 +31,14 @@ abstract class AbstractCodecGeneratorHandler(
     }
 
     override fun generateMemberPrototypes(
+        aClass: PsiClass?,
+        originalMember: ClassMember?
+    ): Array<out GenerationInfo?>? =
+        fail("NO IMPLEMENTATION")
+
+    override fun generateMemberPrototypes(
         aClass: PsiClass,
-        originalMember: ClassMember
-    ): Array<out GenerationInfo> =
-        arrayOf(this.createCodec(aClass, this.getAllOriginalMembers(aClass)))
+        members: Array<out ClassMember>
+    ): @Unmodifiable List<GenerationInfo> =
+        listOf(this.createCodec(aClass, members))
 }
