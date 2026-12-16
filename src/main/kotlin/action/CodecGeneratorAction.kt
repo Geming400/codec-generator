@@ -11,8 +11,12 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiClassType
 import com.intellij.psi.PsiFile
+import com.intellij.psi.search.GlobalSearchScope
+import generics
+import isConvertibleFrom
 import mapping.Mapping
 import mapping.TypeToCodecResolver
+import java.util.Optional
 
 private val CODEC_RESOLVER = TypeToCodecResolver.Codec
 private val FIELD_TYPE = Mapping.CODEC
@@ -20,19 +24,28 @@ private val FIELD_NAME: () -> String
     get() = { "CODEC" }
 
 private fun codecAdderField(
+    editor: Editor,
     aClass: PsiClass,
     getterMethod: PsiMethod,
     methodNameForCodec: String,
     codecGenerator: CodecGeneratorHandler
 ): String {
-    val retType = getterMethod.returnType!!
+    val isTypeOptional = getterMethod.returnType!!.isConvertibleFrom(Optional::class, editor.project!!, GlobalSearchScope.allScope(editor.project!!))
 
-    val suffix = ".fieldOf(\"$methodNameForCodec\").forGetter(${aClass.name}::${getterMethod.name})"
-    return if (codecGenerator.codecResolver.hasBuiltinCodec(retType.canonicalText)) {
-        codecGenerator.codecResolver.getCodec(retType.canonicalText) + suffix
-    } else {
-        "${retType.canonicalText}.${codecGenerator.fieldName}$suffix"
-    }
+    val codecType = if (isTypeOptional)
+        getterMethod.returnType!!.generics.first()
+    else
+        getterMethod.returnType!!
+
+
+    val fieldType = if (isTypeOptional)
+        "optionalFieldOf"
+    else
+        "fieldOf"
+
+    val suffix = ".$fieldType(\"$methodNameForCodec\").forGetter(${aClass.name}::${getterMethod.name})"
+    val codec = TypeToCodecResolver.Codec.createCodec(aClass, getterMethod, editor, codecType, methodNameForCodec, codecGenerator)
+    return codec + suffix
 }
 
 private fun codecFieldType(
@@ -56,11 +69,12 @@ class CodecGeneratorActionHandler : AbstractCodecGeneratorHandler(
     FIELD_TYPE,
     FIELD_NAME
 ) {
-    override fun getCodecInitalizer(
+    override fun getCodecInitializer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
-        methodNameForCodec: String
-    ): String = codecAdderField(aClass, getterMethod, methodNameForCodec, this)
+        methodNameForCodec: String,
+        editor: Editor
+    ): String = codecAdderField(editor, aClass, getterMethod, methodNameForCodec, this)
 
     override fun getCodecFieldType(
         aClass: PsiClass,
@@ -95,11 +109,12 @@ class EnumCodecGeneratorActionHandler : CodecGeneratorHandler {
     override val fieldNameGetter: () -> String = FIELD_NAME
     override val codecResolver: TypeToCodecResolver = CODEC_RESOLVER
 
-    override fun getCodecInitalizer(
+    override fun getCodecInitializer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
-        methodNameForCodec: String
-    ): String = codecAdderField(aClass, getterMethod, methodNameForCodec, this)
+        methodNameForCodec: String,
+        editor: Editor
+    ): String = codecAdderField(editor, aClass, getterMethod, methodNameForCodec, this)
 
     override fun getCodecFieldType(
         aClass: PsiClass,

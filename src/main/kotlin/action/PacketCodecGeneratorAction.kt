@@ -22,17 +22,15 @@ private val FIELD_NAME: () -> String
     }
 
 private fun codecAdderField(
+    editor: Editor,
     aClass: PsiClass,
     getterMethod: PsiMethod,
+    methodNameForCodec: String,
     codecGenerator: CodecGeneratorHandler
 ): String {
-    val retType = getterMethod.returnType!!
-
-    return if (codecGenerator.codecResolver.hasBuiltinCodec(retType.canonicalText)) {
-        "${codecGenerator.codecResolver.getCodec(retType.canonicalText)}, ${aClass.name}::${getterMethod.name}"
-    } else {
-        "${retType.canonicalText}.${codecGenerator.fieldName}, ${aClass.name}::${getterMethod.name}"
-    }
+    val codecType = getterMethod.returnType!!
+    val suffix = ", ${aClass.name}::${getterMethod.name}"
+    return TypeToCodecResolver.PacketCodec.createCodec(aClass, getterMethod, editor, codecType, methodNameForCodec, codecGenerator) + suffix
 }
 
 private fun codecFieldType(
@@ -58,11 +56,12 @@ class PacketCodecGeneratorActionHandler : AbstractCodecGeneratorHandler(
     FIELD_TYPE,
     FIELD_NAME
 ) {
-    override fun getCodecInitalizer(
+    override fun getCodecInitializer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
-        methodNameForCodec: String
-    ): String = codecAdderField(aClass, getterMethod, this)
+        methodNameForCodec: String,
+        editor: Editor
+    ): String = codecAdderField(editor, aClass, getterMethod, methodNameForCodec, this)
 
     override fun getCodecFieldType(
         aClass: PsiClass,
@@ -96,11 +95,12 @@ class EnumPacketCodecGeneratorActionHandler : CodecGeneratorHandler {
     override val fieldNameGetter: () -> String = FIELD_NAME
     override val codecResolver: TypeToCodecResolver = CODEC_RESOLVER
 
-    override fun getCodecInitalizer(
+    override fun getCodecInitializer(
         aClass: PsiClass,
         getterMethod: PsiMethod,
-        methodNameForCodec: String
-    ): String = codecAdderField(aClass, getterMethod, this)
+        methodNameForCodec: String,
+        editor: Editor
+    ): String = codecAdderField(editor, aClass, getterMethod, methodNameForCodec, this)
 
     override fun getCodecFieldType(
         aClass: PsiClass,

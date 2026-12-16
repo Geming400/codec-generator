@@ -1,7 +1,24 @@
+@file:Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
+
 package mapping
 
+import action.CodecGeneratorHandler
+import action.removeGenerics
+import canBeCastedTo
+import com.intellij.openapi.editor.Editor
+import com.intellij.psi.PsiClass
+import com.intellij.psi.PsiMethod
+import com.intellij.psi.PsiType
+import com.intellij.psi.search.GlobalSearchScope
+import generics
 import settings.PluginSettings
 import settings.PluginSettings.State.Companion.STATE_INSTANCE
+import java.util.*
+
+typealias JavaList = java.util.List<*>
+typealias JavaSet = java.util.Set<*>
+typealias JavaCollection = java.util.Collection<*>
+typealias JavaMap = java.util.Map<*, *>
 
 /**
  * A [TypeToCodecResolver] is used to transform a type into the
@@ -36,6 +53,15 @@ interface TypeToCodecResolver {
      */
     fun hasBuiltinCodec(type: String): Boolean =
         type in this.resolvers
+
+    fun createCodec(
+        aClass: PsiClass,
+        getterMethod: PsiMethod,
+        editor: Editor,
+        codecType: PsiType,
+        methodNameForCodec: String,
+        codecGenerator: CodecGeneratorHandler
+    ): String
 
 
     private class CodecResolver : TypeToCodecResolver {
@@ -78,6 +104,38 @@ interface TypeToCodecResolver {
                     MappingProvider.MOJMAP -> MOJMAP_RESOLVER + PRIMITIVE_RESOLVER.mapValues { getPrimitiveName(it.value) }
                     MappingProvider.LOOM -> LOOM_RESOLVER + PRIMITIVE_RESOLVER.mapValues { getPrimitiveName(it.value) }
                 }
+
+        override fun createCodec(
+            aClass: PsiClass,
+            getterMethod: PsiMethod,
+            editor: Editor,
+            codecType: PsiType,
+            methodNameForCodec: String,
+            codecGenerator: CodecGeneratorHandler
+        ): String {
+            val canonicalCodecType = codecType.canonicalText.removeGenerics()
+
+            val project = editor.project ?: return "ERROR"
+
+            val generics = codecType.generics
+            if (codecType.canBeCastedTo(JavaCollection::class, project, GlobalSearchScope.allScope(project))) {
+                val isList = codecType.canBeCastedTo(JavaList::class, project, GlobalSearchScope.allScope(project))
+                val suffix = if (isList) "" else "/* Properly cast the collection */"
+
+                val elemCodec = this.createCodec(aClass, getterMethod, editor, generics.first(), methodNameForCodec, codecGenerator)
+                return "${Mapping.CODEC}.list($elemCodec)" + suffix
+            } else if (codecType.canBeCastedTo(JavaMap::class, project, GlobalSearchScope.allScope(project))) {
+                val keyCodec = this.createCodec(aClass, getterMethod, editor, generics.first(), methodNameForCodec, codecGenerator)
+                val valueCodec = this.createCodec(aClass, getterMethod, editor, generics[1], methodNameForCodec, codecGenerator)
+                return "${Mapping.CODEC}.unboundedMap($keyCodec, $valueCodec)"
+            }
+
+            return if (codecGenerator.codecResolver.hasBuiltinCodec(canonicalCodecType)) {
+                codecGenerator.codecResolver.getCodec(canonicalCodecType)
+            } else {
+                "${canonicalCodecType}.${codecGenerator.fieldName}"
+            }
+        }
     }
 
     private class PacketCodecResolver : TypeToCodecResolver {
@@ -129,5 +187,46 @@ interface TypeToCodecResolver {
                     MappingProvider.MOJMAP -> MOJMAP_RESOLVER + PRIMITIVE_RESOLVER.mapValues { getPrimitiveName(it.value) }
                     MappingProvider.LOOM -> LOOM_RESOLVER + PRIMITIVE_RESOLVER.mapValues { getPrimitiveName(it.value) }
                 }
+
+        override fun createCodec(
+            aClass: PsiClass,
+            getterMethod: PsiMethod,
+            editor: Editor,
+            codecType: PsiType,
+            methodNameForCodec: String,
+            codecGenerator: CodecGeneratorHandler
+        ): String {
+            val canonicalCodecType = codecType.canonicalText.removeGenerics()
+            val project = editor.project ?: return "ERROR"
+
+            val generics = codecType.generics
+            val scope = GlobalSearchScope.allScope(project)
+            if (codecType.canBeCastedTo(JavaMap::class, project, scope)) {
+                val collectionFactory = HashMap::class.qualifiedName + "::new"
+
+                val keyCodec = this.createCodec(aClass, getterMethod, editor, generics.first(), methodNameForCodec, codecGenerator)
+                val valueCodec = this.createCodec(aClass, getterMethod, editor, generics[1], methodNameForCodec, codecGenerator)
+                return "${Mapping.PRIMITIVE_PACKET_CODEC}.${Mapping.PACKET_CODEC_MAP}($collectionFactory, $keyCodec, $valueCodec)"
+            } else if (codecType.canBeCastedTo(JavaCollection::class, project, scope)) {
+                val collectionFactory = if (codecType.canBeCastedTo(JavaSet::class, project, scope))
+                    HashSet::class.qualifiedName + "::new"
+                else
+                    ArrayList::class.qualifiedName + "::new"
+
+                val elemType = generics.first()
+                val elemCodec = this.createCodec(aClass, getterMethod, editor, elemType, methodNameForCodec, codecGenerator)
+                return "${Mapping.PRIMITIVE_PACKET_CODEC}.${Mapping.PACKET_CODEC_COLLECTION}($collectionFactory, $elemCodec)"
+            } else if (codecType.canBeCastedTo(Optional::class, project, scope)) {
+                val elemType = generics.first()
+                val elemCodec = this.createCodec(aClass, getterMethod, editor, elemType, methodNameForCodec, codecGenerator)
+                return "${Mapping.PRIMITIVE_PACKET_CODEC}.${Mapping.PACKET_CODEC_OPTIONAL}($elemCodec)"
+            }
+
+            return if (codecGenerator.codecResolver.hasBuiltinCodec(canonicalCodecType)) {
+                codecGenerator.codecResolver.getCodec(canonicalCodecType)
+            } else {
+                "${canonicalCodecType}.${codecGenerator.fieldName}"
+            }
+        }
     }
 }
