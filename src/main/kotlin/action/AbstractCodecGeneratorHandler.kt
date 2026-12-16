@@ -18,7 +18,7 @@ abstract class AbstractCodecGeneratorHandler(
     override val fieldNameGetter: () -> String
 ) : GenerateMembersHandlerBase(chooserTitle), CodecGeneratorHandler {
     override fun getAllOriginalMembers(aClass: PsiClass): Array<out ClassMember> {
-        val methods = aClass.methods.toList() + aClass.supers.flatMap { it.methods.toList() }
+        val methods = aClass.methods.toList() + aClass.supers.filter { it.qualifiedName != Object::class.java.canonicalName }.flatMap { it.methods.toList() }
         val array = ArrayList<ClassMember?>(methods.size)
         for (method in methods) {
             if (method.hasModifierProperty(PsiModifier.STATIC)) continue
