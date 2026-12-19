@@ -71,7 +71,7 @@ interface TypeToCodecResolver {
 
             private val PRIMITIVE_RESOLVER = mapOf(
                 // Primitive types
-                Pair("bool", "BOOL"),
+                Pair("boolean", "BOOL"),
                 Pair("java.lang.Boolean", "BOOL"),
                 Pair("byte", "BYTE"),
                 Pair("java.lang.Byte", "BYTE"),
@@ -148,7 +148,7 @@ interface TypeToCodecResolver {
 
             private val PRIMITIVE_RESOLVER = mapOf(
                 // Primitive types
-                Pair("bool", "BOOL"),
+                Pair("boolean", "BOOL"),
                 Pair("java.lang.Boolean", "BOOL"),
                 Pair("byte", "BYTE"),
                 Pair("java.lang.Byte", "BYTE"),
