@@ -27,7 +27,7 @@ class PluginSettings : PersistentStateComponent<PluginSettings.State> {
         this.state = state
     }
 
-    data class State(var mapping: MappingProvider = MappingProvider.MOJMAP) {
+    data class State(var mapping: MappingProvider = MappingProvider.MOJMAP, var codecNameCasing: Casing = Casing.SNAKE_CASE) {
         companion object {
             inline val PluginSettings.Companion.STATE_INSTANCE: State
                 get() = INSTANCE.state

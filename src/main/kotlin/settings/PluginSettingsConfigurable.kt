@@ -22,12 +22,12 @@ class PluginSettingsConfigurable : Configurable {
 
     override fun createComponent(): JComponent {
         this._settingsComponent = PluginSettingsComponent()
-        return this.settingsComponent.panel
+        return this.settingsComponent.mainPanel
     }
 
     override fun isModified(): Boolean {
         val state = PluginSettings.STATE_INSTANCE
-        return this.settingsComponent.currentMapping != state.mapping
+        return this.settingsComponent.currentMapping != state.mapping && this.settingsComponent.currentCasing != state.codecNameCasing
     }
 
     override fun apply() =

@@ -47,6 +47,8 @@ enum class Casing(val caseName: String, val nameWithCasing: String, private val 
         }
     }
 
+    override fun toString(): String = this.nameWithCasing
+
     fun applyCasing(input: String): String =
         this.casingApplier(normalizeToSnakeCase(input))
 

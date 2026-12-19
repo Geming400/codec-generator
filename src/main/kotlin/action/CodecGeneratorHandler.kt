@@ -13,6 +13,8 @@ import com.intellij.psi.util.PsiUtil
 import findExistingEditorButItWorksIg
 import mapping.Mapping
 import mapping.TypeToCodecResolver
+import settings.PluginSettings
+import settings.PluginSettings.State.Companion.STATE_INSTANCE
 
 interface CodecGeneratorHandler : CodeInsightActionHandler {
     /**
@@ -85,7 +87,9 @@ interface CodecGeneratorHandler : CodeInsightActionHandler {
             val methodNameForCodec = methodNameWithoutBloat.first().lowercase() + methodNameWithoutBloat.slice(1..<methodNameWithoutBloat.length)
                 .removeGenerics()
 
-            codecFields.add(this.getCodecInitializer(aClass, getterMethod, methodNameForCodec, aClass.findExistingEditorButItWorksIg()!!))
+            val currentCasing = PluginSettings.STATE_INSTANCE.codecNameCasing
+
+            codecFields.add(this.getCodecInitializer(aClass, getterMethod, currentCasing.applyCasing(methodNameForCodec), aClass.findExistingEditorButItWorksIg()!!))
         }
 
         val factory = PsiElementFactory.getInstance(project)
