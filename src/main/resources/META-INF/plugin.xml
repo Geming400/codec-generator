@@ -21,6 +21,15 @@ This adds 2 actions:
 </ol>
 
 These actions simplify the process of manually creating codecs and stream codecs for your classes.
+
+This plugin supports:
+<ol>
+    <li>Enums</li>
+    <li>Collections/lists</li>
+    <li>Maps</li>
+    <li>Optionals</li>
+    <li>Loom & mojmaps</li>
+</ol>
 ]]></description>
 
     <!-- Product and plugin compatibility requirements.
